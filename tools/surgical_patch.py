@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""surgical_patch.py - Zero-dep SEARCH/REPLACE surgical patcher for coding agents.
-
-Applies Aider-style SEARCH/REPLACE blocks with strict uniqueness enforcement,
-atomic writes, dry-run unified diff preview, and machine-readable JSON output.
-Prevents silent whole-file overwrites and ambiguous multi-match corruptions.
-"""
+"""surgical_patch.py - Zero-dep SEARCH/REPLACE surgical patcher for coding agents."""
 
 from __future__ import annotations
 
@@ -38,10 +33,7 @@ def parse_blocks(patch_text: str) -> List[PatchBlock]:
     return blocks
 
 
-def apply_blocks(
-    original: str,
-    blocks: List[PatchBlock],
-) -> Tuple[str, List[dict]]:
+def apply_blocks(original: str, blocks: List[PatchBlock]) -> Tuple[str, List[dict]]:
     """Apply blocks sequentially. Every SEARCH block must match exactly once."""
     current = original
     report = []
@@ -81,24 +73,11 @@ def atomic_write(path: Path, content: str) -> None:
 
 
 def main(argv: List[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Apply strict SEARCH/REPLACE blocks to a source file."
-    )
+    parser = argparse.ArgumentParser(description="Apply strict SEARCH/REPLACE blocks to a source file.")
     parser.add_argument("target", help="Path to target file")
-    parser.add_argument(
-        "--patch-file",
-        help="Path to patch file (reads stdin if omitted)",
-    )
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Validate and print unified diff without modifying target",
-    )
-    parser.add_argument(
-        "--json",
-        action="store_true",
-        help="Emit structured JSON report",
-    )
+    parser.add_argument("--patch-file", help="Path to patch file (reads stdin if omitted)")
+    parser.add_argument("--dry-run", action="store_true", help="Validate and print unified diff without modifying target")
+    parser.add_argument("--json", action="store_true", help="Emit structured JSON report")
     args = parser.parse_args(argv)
 
     target_path = Path(args.target)
@@ -107,11 +86,7 @@ def main(argv: List[str] | None = None) -> int:
         print(json.dumps(err) if args.json else err["error"], file=sys.stderr)
         return 2
 
-    patch_text = (
-        Path(args.patch_file).read_text(encoding="utf-8")
-        if args.patch_file
-        else sys.stdin.read()
-    )
+    patch_text = Path(args.patch_file).read_text(encoding="utf-8") if args.patch_file else sys.stdin.read()
     original = target_path.read_text(encoding="utf-8")
 
     try:
@@ -142,10 +117,7 @@ def main(argv: List[str] | None = None) -> int:
         "blocks": block_report,
         "diff": diff_text,
     }
-    if args.json:
-        print(json.dumps(result, indent=2))
-    else:
-        print(diff_text or "(no changes)")
+    print(json.dumps(result, indent=2) if args.json else (diff_text or "(no changes)"))
     return 0
 
 
