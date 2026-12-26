@@ -12,7 +12,7 @@ The fix is **Cold Critic Isolation** (the Evaluator-Optimizer pattern):
 4. **Deterministic Gate:** Before push/PR, `tools/critic_gate.py` enforces zero elision comments, zero hardcoded secrets, and valid syntax.
 
 ## 2. Deterministic Multi-Agent Handoffs
-Free-form prose delegation (*"Hey worker, clean up the auth module"*) causes overlapping file edits and missed verification steps. Instead, pass a **structured handoff manifest** generated and validated by `tools/handoff_pack.py`:
+Free-form prose delegation causes overlapping file edits and missed verification steps. Instead, pass a **structured handoff manifest** generated and validated by `tools/handoff_pack.py`:
 
 ```json
 {
