@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""context_budget.py - Zero-dep context hygiene & AGENTS.md auditor.
-
-Estimates token footprints across a repository, flags bloated AGENTS.md /
-CLAUDE.md files (>1500 tokens), detects likely generated/vendor noise, and
-emits a compact repo map suitable for cold subagent handoffs.
-"""
+"""context_budget.py - Zero-dep context hygiene & AGENTS.md auditor."""
 
 from __future__ import annotations
 
@@ -15,23 +10,11 @@ import sys
 from pathlib import Path
 from typing import Dict, List
 
-DEFAULT_IGNORE_DIRS = {
-    ".git",
-    "node_modules",
-    "__pycache__",
-    ".venv",
-    "venv",
-    "dist",
-    "build",
-    ".next",
-    "target",
-}
-
+DEFAULT_IGNORE_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build", ".next", "target"}
 INSTRUCTION_FILES = {"AGENTS.md", "CLAUDE.md", "CODEX.md"}
 
 
 def estimate_tokens(text: str) -> int:
-    """Fast, deterministic token approximation (~4 chars/token)."""
     return max(1, (len(text) + 3) // 4) if text else 0
 
 
@@ -59,8 +42,7 @@ def scan_repo(root: Path, max_file_bytes: int = 512_000) -> Dict:
             tokens = estimate_tokens(text)
             lines = text.count("\n") + (1 if text else 0)
             total_tokens += tokens
-            entry = {"path": rel, "bytes": size, "lines": lines, "tokens": tokens}
-            files.append(entry)
+            files.append({"path": rel, "bytes": size, "lines": lines, "tokens": tokens})
 
             if fname in INSTRUCTION_FILES:
                 warnings = []
@@ -73,9 +55,7 @@ def scan_repo(root: Path, max_file_bytes: int = 512_000) -> Dict:
                     warnings.append(
                         "High count of emphatic 'NEVER' rules — consider enforcing via deterministic hook."
                     )
-                instruction_audits.append(
-                    {"path": rel, "tokens": tokens, "lines": lines, "warnings": warnings}
-                )
+                instruction_audits.append({"path": rel, "tokens": tokens, "lines": lines, "warnings": warnings})
 
     top_files = sorted(files, key=lambda x: x["tokens"], reverse=True)[:10]
     return {
@@ -88,16 +68,10 @@ def scan_repo(root: Path, max_file_bytes: int = 512_000) -> Dict:
 
 
 def main(argv: List[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Audit repository token budget and AGENTS.md/CLAUDE.md hygiene."
-    )
+    parser = argparse.ArgumentParser(description="Audit repository token budget and AGENTS.md/CLAUDE.md hygiene.")
     parser.add_argument("path", nargs="?", default=".", help="Repository root directory")
     parser.add_argument("--json", action="store_true", help="Output JSON report")
-    parser.add_argument(
-        "--fail-on-bloat",
-        action="store_true",
-        help="Exit non-zero if any instruction file has warnings",
-    )
+    parser.add_argument("--fail-on-bloat", action="store_true", help="Exit non-zero if any instruction file has warnings")
     args = parser.parse_args(argv)
 
     root = Path(args.path).resolve()
@@ -123,9 +97,7 @@ def main(argv: List[str] | None = None) -> int:
             print(f"  {item['tokens']:>7} tok  {item['path']}")
 
     has_warnings = any(a["warnings"] for a in report["instruction_audits"])
-    if args.fail_on_bloat and has_warnings:
-        return 1
-    return 0
+    return 1 if (args.fail_on_bloat and has_warnings) else 0
 
 
 if __name__ == "__main__":
