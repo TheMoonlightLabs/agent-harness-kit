@@ -19,13 +19,7 @@ import surgical_patch
 class TestSurgicalPatch(unittest.TestCase):
     def test_apply_unique_block(self):
         orig = "def greet(name):\n    return f'hi {name}'\n"
-        patch = (
-            "<<<<<<< SEARCH\n"
-            "    return f'hi {name}'\n"
-            "=======\n"
-            "    return f'hello {name}!'\n"
-            ">>>>>>> REPLACE\n"
-        )
+        patch = "<<<<<<< SEARCH\n    return f'hi {name}'\n=======\n    return f'hello {name}!'\n>>>>>>> REPLACE\n"
         blocks = surgical_patch.parse_blocks(patch)
         updated, report = surgical_patch.apply_blocks(orig, blocks)
         self.assertIn("hello {name}!", updated)
@@ -45,10 +39,7 @@ class TestSurgicalPatch(unittest.TestCase):
             target = Path(td) / "app.py"
             patch_file = Path(td) / "fix.patch"
             target.write_text("a = 1\n", encoding="utf-8")
-            patch_file.write_text(
-                "<<<<<<< SEARCH\na = 1\n=======\na = 2\n>>>>>>> REPLACE\n",
-                encoding="utf-8",
-            )
+            patch_file.write_text("<<<<<<< SEARCH\na = 1\n=======\na = 2\n>>>>>>> REPLACE\n", encoding="utf-8")
             rc = surgical_patch.main([str(target), "--patch-file", str(patch_file), "--dry-run", "--json"])
             self.assertEqual(rc, 0)
             self.assertEqual(target.read_text(encoding="utf-8"), "a = 1\n")
@@ -62,8 +53,7 @@ class TestContextBudget(unittest.TestCase):
             report = context_budget.scan_repo(Path(td))
             self.assertEqual(len(report["instruction_audits"]), 1)
             self.assertGreaterEqual(len(report["instruction_audits"][0]["warnings"]), 2)
-            rc = context_budget.main([td, "--fail-on-bloat"])
-            self.assertEqual(rc, 1)
+            self.assertEqual(context_budget.main([td, "--fail-on-bloat"]), 1)
 
 
 class TestHandoffPack(unittest.TestCase):
@@ -84,19 +74,9 @@ class TestHandoffPack(unittest.TestCase):
             out = Path(td) / "handoff.json"
             rc = handoff_pack.main(
                 [
-                    "create",
-                    "--task-id",
-                    "t-42",
-                    "--goal",
-                    "Add retry backoff",
-                    "--write",
-                    "src/client.py",
-                    "--read",
-                    "src/config.py",
-                    "--verify",
-                    "python3 -m unittest",
-                    "--out",
-                    str(out),
+                    "create", "--task-id", "t-42", "--goal", "Add retry backoff",
+                    "--write", "src/client.py", "--read", "src/config.py",
+                    "--verify", "python3 -m unittest", "--out", str(out),
                 ]
             )
             self.assertEqual(rc, 0)
@@ -120,8 +100,7 @@ class TestCriticGate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             good = Path(td) / "good.py"
             good.write_text("def ok(x: int) -> int:\n    return x + 1\n", encoding="utf-8")
-            verdict = critic_gate.run_gate(Path(td))
-            self.assertTrue(verdict["ok"])
+            self.assertTrue(critic_gate.run_gate(Path(td))["ok"])
 
 
 if __name__ == "__main__":
