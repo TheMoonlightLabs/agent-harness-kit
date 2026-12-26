@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import List, Tuple
 
 BLOCK_RE = re.compile(
-    r"<<<<<<< SEARCH\n(.*?)\n=======\n(.*?)\n>>>>>>> REPLACE",
+    r"<<<<<<< SEARCH\r?\n(.*?)\r?\n=======\r?\n(.*?)\r?\n>>>>>>> REPLACE",
     re.DOTALL,
 )
 
@@ -61,10 +61,13 @@ def apply_blocks(original: str, blocks: List[PatchBlock]) -> Tuple[str, List[dic
 
 
 def atomic_write(path: Path, content: str) -> None:
+    orig_mode = path.stat().st_mode if path.exists() else None
     fd, tmp_name = tempfile.mkstemp(dir=str(path.parent), prefix=".spatch_")
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
             f.write(content)
+        if orig_mode is not None:
+            os.chmod(tmp_name, orig_mode & 0o7777)
         os.replace(tmp_name, path)
     except Exception:
         if os.path.exists(tmp_name):
@@ -87,15 +90,21 @@ def main(argv: List[str] | None = None) -> int:
         return 2
 
     patch_text = Path(args.patch_file).read_text(encoding="utf-8") if args.patch_file else sys.stdin.read()
-    original = target_path.read_text(encoding="utf-8")
+    original = target_path.read_bytes().decode("utf-8")
+    uses_crlf = "\r\n" in original
+    norm_original = original.replace("\r\n", "\n")
+    norm_patch = patch_text.replace("\r\n", "\n")
 
     try:
-        blocks = parse_blocks(patch_text)
-        updated, block_report = apply_blocks(original, blocks)
+        blocks = parse_blocks(norm_patch)
+        updated, block_report = apply_blocks(norm_original, blocks)
     except ValueError as exc:
         err = {"ok": False, "error": str(exc)}
         print(json.dumps(err) if args.json else err["error"], file=sys.stderr)
         return 1
+
+    if uses_crlf:
+        updated = updated.replace("\n", "\r\n")
 
     diff_text = "".join(
         difflib.unified_diff(
