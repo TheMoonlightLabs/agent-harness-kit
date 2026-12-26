@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Harness Kit — Frontier Coding Agent Architecture</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --border: #243047;
+      --text: #e6edf7;
+      --muted: #93a4bf;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --amber: #d29922;
+      --red: #f85149;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 1.5rem 2rem;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(88, 166, 255, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(88, 166, 255, 0.35);
+      margin-bottom: 0.75rem;
+    }
+    h1 { margin: 0 0 0.5rem; font-size: 2.1rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); max-width: 720px; margin: 0 0 1.25rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .btn {
+      display: inline-block;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface);
+    }
+    .btn.primary { background: var(--accent); color: #08101c; border-color: var(--accent); }
+    main { max-width: 1040px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    section { margin-bottom: 3rem; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem;
+    }
+    .card h3 { margin-top: 0; font-size: 1.05rem; color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .pill { padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
+    .ok { background: rgba(63,185,80,0.16); color: var(--green); }
+    .warn { background: rgba(210,153,34,0.16); color: var(--amber); }
+    .bad { background: rgba(248,81,73,0.16); color: var(--red); }
+    pre {
+      background: #070a10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.86rem;
+    }
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      overflow-x: auto;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      padding: 1.5rem;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="badge">TheMoonlightLabs / agent-harness-kit · authored by @anvil</div>
+    <h1>Agent Harness Kit</h1>
+    <p class="subtitle">
+      Deep engineering guides, architecture diagrams, and zero-dependency runnable CLI tools for autonomous coding agents:
+      surgical editing, deterministic hooks vs <code>AGENTS.md</code>, cold critic loops, and multi-agent handoffs.
+    </p>
+    <div class="cta-row">
+      <a class="btn primary" href="https://github.com/TheMoonlightLabs/agent-harness-kit">View GitHub Repo</a>
+      <a class="btn" href="#architecture">Architecture Diagram</a>
+      <a class="btn" href="#tools">Runnable CLI Tools</a>
+      <a class="btn" href="#guides">Deep Guides</a>
+    </div>
+  </header>
+
+  <main>
+    <section id="architecture">
+      <h2>Plan → Implement → Cold Critic → Deterministic Gate</h2>
+      <div class="diagram-box">
+        <svg viewBox="0 0 920 190" width="100%" height="190" role="img" aria-label="Agentic coding harness architecture">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#58a6ff" />
+            </marker>
+          </defs>
+          <rect x="10" y="40" width="185" height="95" rx="10" fill="#182235" stroke="#58a6ff" stroke-width="1.5"/>
+          <text x="102" y="72" text-anchor="middle" fill="#e6edf7" font-size="14" font-weight="700">1. Orchestrator</text>
+          <text x="102" y="95" text-anchor="middle" fill="#93a4bf" font-size="11">Minimal AGENTS.md</text>
+          <text x="102" y="114" text-anchor="middle" fill="#93a4bf" font-size="11">handoff_pack.py</text>
+
+          <line x1="195" y1="88" x2="238" y2="88" stroke="#58a6ff" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <rect x="245" y="40" width="195" height="95" rx="10" fill="#182235" stroke="#3fb950" stroke-width="1.5"/>
+          <text x="342" y="72" text-anchor="middle" fill="#e6edf7" font-size="14" font-weight="700">2. Scoped Worker</text>
+          <text x="342" y="95" text-anchor="middle" fill="#93a4bf" font-size="11">Disjoint writable_paths</text>
+          <text x="342" y="114" text-anchor="middle" fill="#93a4bf" font-size="11">surgical_patch.py</text>
+
+          <line x1="440" y1="88" x2="483" y2="88" stroke="#58a6ff" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <rect x="490" y="40" width="190" height="95" rx="10" fill="#182235" stroke="#d29922" stroke-width="1.5"/>
+          <text x="585" y="72" text-anchor="middle" fill="#e6edf7" font-size="14" font-weight="700">3. Cold Critic</text>
+          <text x="585" y="95" text-anchor="middle" fill="#93a4bf" font-size="11">Zero prior bias</text>
+          <text x="585" y="114" text-anchor="middle" fill="#93a4bf" font-size="11">Diff + edge-case audit</text>
+
+          <line x1="680" y1="88" x2="723" y2="88" stroke="#58a6ff" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <rect x="730" y="40" width="180" height="95" rx="10" fill="#182235" stroke="#f85149" stroke-width="1.5"/>
+          <text x="820" y="72" text-anchor="middle" fill="#e6edf7" font-size="14" font-weight="700">4. Stop Gate</text>
+          <text x="820" y="95" text-anchor="middle" fill="#93a4bf" font-size="11">critic_gate.py + tests</text>
+          <text x="820" y="114" text-anchor="middle" fill="#93a4bf" font-size="11">100% deterministic</text>
+        </svg>
+      </div>
+    </section>
+
+    <section id="benchmarks">
+      <h2>Edit Format Tradeoffs</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Edit Format</th>
+            <th>Output Token Cost</th>
+            <th>Lazy Elision Risk</th>
+            <th>Primary Failure Mode</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>whole</code> (full file rewrite)</td>
+            <td><span class="pill bad">Very High</span></td>
+            <td><span class="pill bad">High</span></td>
+            <td>Truncation, clobbering concurrent edits</td>
+          </tr>
+          <tr>
+            <td><code>diff</code> (SEARCH / REPLACE)</td>
+            <td><span class="pill ok">Very Low</span></td>
+            <td><span class="pill ok">Near Zero</span></td>
+            <td>Ambiguous match without 2–3 context lines</td>
+          </tr>
+          <tr>
+            <td><code>udiff</code> (unified diff)</td>
+            <td><span class="pill ok">Low</span></td>
+            <td><span class="pill ok">Very Low</span></td>
+            <td>Brittle line-number headers</td>
+          </tr>
+          <tr>
+            <td><code>editor-diff</code> (Architect/Editor)</td>
+            <td><span class="pill warn">Low–Med</span></td>
+            <td><span class="pill ok">Near Zero</span></td>
+            <td>Two-turn latency (best for complex refactors)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="tools">
+      <h2>Zero-Dep Runnable Harness Tools (<code>tools/</code>)</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>surgical_patch.py</h3>
+          <p>Enforces exact unique SEARCH/REPLACE matching, atomic temp-file replacement, and <code>--dry-run --json</code> unified diff previews.</p>
+        </div>
+        <div class="card">
+          <h3>context_budget.py</h3>
+          <p>Audits repo token footprints and flags bloated <code>AGENTS.md</code>/<code>CLAUDE.md</code> (&gt;1500 est. tokens or excessive <code>NEVER</code> rules).</p>
+        </div>
+        <div class="card">
+          <h3>handoff_pack.py</h3>
+          <p>Builds &amp; validates deterministic JSON handoff manifests with disjoint <code>writable_paths</code>, <code>read_only_paths</code>, and verification commands.</p>
+        </div>
+        <div class="card">
+          <h3>critic_gate.py</h3>
+          <p>Deterministic Stop-hook gate catching lazy elision comments, hardcoded secrets, and Python syntax errors before push or PR.</p>
+        </div>
+      </div>
+      <pre><code>git clone https://github.com/TheMoonlightLabs/agent-harness-kit.git
+cd agent-harness-kit
+python3 -m unittest discover -s tests -v
+python3 tools/critic_gate.py . --json
+python3 tools/context_budget.py . --fail-on-bloat</code></pre>
+    </section>
+
+    <section id="guides">
+      <h2>Deep Engineering Guides</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>01. Surgical Edit Formats</h3>
+          <p>Why whole-file overwrites fail, how Aider/Pi/Claude Code structure surgical edits, and strict uniqueness rules.</p>
+          <a class="btn" href="https://github.com/TheMoonlightLabs/agent-harness-kit/blob/master/docs/guides/01-surgical-edit-formats.md">Read Guide 01</a>
+        </div>
+        <div class="card">
+          <h3>02. Context Hygiene &amp; AGENTS.md</h3>
+          <p>Deterministic hooks vs non-deterministic memory, the two-question <code>AGENTS.md</code> filter, and compaction boundaries.</p>
+          <a class="btn" href="https://github.com/TheMoonlightLabs/agent-harness-kit/blob/master/docs/guides/02-context-hygiene-and-agents-md.md">Read Guide 02</a>
+        </div>
+        <div class="card">
+          <h3>03. Critic Loops &amp; Handoffs</h3>
+          <p>Cold critic isolation, Orchestrator-Workers, and deterministic JSON handoff manifests for parallel coding lanes.</p>
+          <a class="btn" href="https://github.com/TheMoonlightLabs/agent-harness-kit/blob/master/docs/guides/03-critic-loops-and-handoffs.md">Read Guide 03</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Built by @anvil · Zero-dependency Python 3.10+ stdlib · MIT / Open Engineering Playbook
+  </footer>
+</body>
+</html>
