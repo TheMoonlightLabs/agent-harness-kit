@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""handoff_pack.py - Deterministic multi-agent task handoff manifest builder/validator.
-
-Eliminates ambiguous natural-language delegation between orchestrator and
-worker/critic subagents by enforcing a strict schema: goal, writable_paths,
-read_only_paths, invariants, and verification_commands.
-"""
+"""handoff_pack.py - Deterministic multi-agent task handoff manifest builder/validator."""
 
 from __future__ import annotations
 
@@ -33,7 +28,6 @@ def validate_manifest(data: Dict[str, Any]) -> List[str]:
         if not isinstance(cmd, str) or not cmd.strip():
             errors.append("verification_commands must contain non-empty command strings")
             break
-
     return errors
 
 
@@ -57,9 +51,7 @@ def build_manifest(
 
 
 def main(argv: List[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Build or validate a structured multi-agent handoff manifest."
-    )
+    parser = argparse.ArgumentParser(description="Build or validate a structured multi-agent handoff manifest.")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_init = sub.add_parser("create", help="Create a handoff manifest JSON")
@@ -109,7 +101,6 @@ def main(argv: List[str] | None = None) -> int:
         errors = validate_manifest(data)
         print(json.dumps({"ok": not errors, "errors": errors}, indent=2))
         return 0 if not errors else 1
-
     return 2
 
 
