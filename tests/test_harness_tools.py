@@ -2,6 +2,7 @@
 """Unit tests for all 4 zero-dep agentic harness CLI tools."""
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -43,6 +44,18 @@ class TestSurgicalPatch(unittest.TestCase):
             rc = surgical_patch.main([str(target), "--patch-file", str(patch_file), "--dry-run", "--json"])
             self.assertEqual(rc, 0)
             self.assertEqual(target.read_text(encoding="utf-8"), "a = 1\n")
+
+    def test_preserves_exec_mode_and_crlf(self):
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / "run.py"
+            patch_file = Path(td) / "fix.patch"
+            target.write_bytes(b"a = 1\r\nb = 2\r\n")
+            os.chmod(target, 0o755)
+            patch_file.write_text("<<<<<<< SEARCH\na = 1\n=======\na = 9\n>>>>>>> REPLACE\n", encoding="utf-8")
+            rc = surgical_patch.main([str(target), "--patch-file", str(patch_file)])
+            self.assertEqual(rc, 0)
+            self.assertEqual(target.read_bytes(), b"a = 9\r\nb = 2\r\n")
+            self.assertEqual(target.stat().st_mode & 0o777, 0o755)
 
 
 class TestContextBudget(unittest.TestCase):
@@ -101,6 +114,19 @@ class TestCriticGate(unittest.TestCase):
             good = Path(td) / "good.py"
             good.write_text("def ok(x: int) -> int:\n    return x + 1\n", encoding="utf-8")
             self.assertTrue(critic_gate.run_gate(Path(td))["ok"])
+
+    def test_skips_symlinks_and_oversized_files(self):
+        with tempfile.TemporaryDirectory() as td:
+            outside = Path(td) / "outside.py"
+            outside.write_text("def broken(:\n", encoding="utf-8")
+            scan_dir = Path(td) / "repo"
+            scan_dir.mkdir()
+            os.symlink(outside, scan_dir / "link.py")
+            big = scan_dir / "big.py"
+            big.write_text("x = 1\n" * 500, encoding="utf-8")
+            verdict = critic_gate.run_gate(scan_dir, max_file_bytes=64)
+            self.assertTrue(verdict["ok"])
+            self.assertEqual(verdict["files_scanned"], 1)
 
 
 if __name__ == "__main__":

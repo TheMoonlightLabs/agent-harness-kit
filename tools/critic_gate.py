@@ -14,6 +14,7 @@ from typing import Dict, List
 
 IGNORE_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build"}
 CODE_EXTS = {".py", ".js", ".ts", ".mjs", ".cjs", ".go", ".rs", ".java", ".c", ".cpp", ".sh"}
+MAX_FILE_BYTES = 1_048_576  # 1 MiB cap to prevent unbounded memory reads
 
 ELISION_PATTERNS = [
     re.compile(r"^\s*(#|//)\s*\.\.\.\s*(rest of|existing|original|unchanged|remaining)", re.IGNORECASE),
@@ -28,9 +29,13 @@ SECRET_PATTERNS = [
 ]
 
 
-def audit_file(fpath: Path, rel: str) -> List[Dict]:
+def audit_file(fpath: Path, rel: str, max_file_bytes: int = MAX_FILE_BYTES) -> List[Dict]:
     findings: List[Dict] = []
+    if fpath.is_symlink():
+        return findings
     try:
+        if fpath.stat().st_size > max_file_bytes:
+            return findings
         text = fpath.read_text(encoding="utf-8")
     except (UnicodeDecodeError, OSError):
         return findings
@@ -57,16 +62,21 @@ def audit_file(fpath: Path, rel: str) -> List[Dict]:
     return findings
 
 
-def run_gate(root: Path) -> Dict:
+def run_gate(root: Path, max_file_bytes: int = MAX_FILE_BYTES) -> Dict:
     findings: List[Dict] = []
     scanned = 0
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in IGNORE_DIRS)
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        dirnames[:] = sorted(
+            d for d in dirnames
+            if d not in IGNORE_DIRS and not (Path(dirpath) / d).is_symlink()
+        )
         for fname in sorted(filenames):
             fpath = Path(dirpath) / fname
+            if fpath.is_symlink():
+                continue
             rel = fpath.relative_to(root).as_posix()
             scanned += 1
-            findings.extend(audit_file(fpath, rel))
+            findings.extend(audit_file(fpath, rel, max_file_bytes=max_file_bytes))
     return {"ok": len(findings) == 0, "root": str(root), "files_scanned": scanned, "finding_count": len(findings), "findings": findings}
 
 
