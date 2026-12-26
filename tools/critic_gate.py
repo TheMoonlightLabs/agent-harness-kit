@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""critic_gate.py - Deterministic pre-push / Stop-hook critic gate.
-
-Catches the top 3 autonomous coding agent failure modes deterministically:
-1. Lazy elision comments ("# ... rest of code ...", "// existing implementation")
-2. Hardcoded secret patterns (API keys, private keys, tokens)
-3. Python syntax errors (via ast.parse)
-
-Designed to run as a zero-dep Stop hook or CI gate before pushing or opening PRs.
-"""
+"""critic_gate.py - Deterministic pre-push / Stop-hook critic gate."""
 
 from __future__ import annotations
 
@@ -21,7 +13,6 @@ from pathlib import Path
 from typing import Dict, List
 
 IGNORE_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build"}
-
 CODE_EXTS = {".py", ".js", ".ts", ".mjs", ".cjs", ".go", ".rs", ".java", ".c", ".cpp", ".sh"}
 
 ELISION_PATTERNS = [
@@ -50,37 +41,19 @@ def audit_file(fpath: Path, rel: str) -> List[Dict]:
             for pat in ELISION_PATTERNS:
                 if pat.search(line):
                     findings.append(
-                        {
-                            "file": rel,
-                            "line": lineno,
-                            "kind": "elision_comment",
-                            "message": "Suspected lazy code elision placeholder.",
-                        }
+                        {"file": rel, "line": lineno, "kind": "elision_comment", "message": "Suspected lazy code elision placeholder."}
                     )
         for name, pat in SECRET_PATTERNS:
             if pat.search(line):
                 findings.append(
-                    {
-                        "file": rel,
-                        "line": lineno,
-                        "kind": f"secret_{name}",
-                        "message": f"Potential hardcoded secret ({name}) detected.",
-                    }
+                    {"file": rel, "line": lineno, "kind": f"secret_{name}", "message": f"Potential hardcoded secret ({name}) detected."}
                 )
 
     if fpath.suffix == ".py":
         try:
             ast.parse(text, filename=rel)
         except SyntaxError as exc:
-            findings.append(
-                {
-                    "file": rel,
-                    "line": exc.lineno or 1,
-                    "kind": "python_syntax_error",
-                    "message": str(exc.msg),
-                }
-            )
-
+            findings.append({"file": rel, "line": exc.lineno or 1, "kind": "python_syntax_error", "message": str(exc.msg)})
     return findings
 
 
@@ -94,19 +67,11 @@ def run_gate(root: Path) -> Dict:
             rel = fpath.relative_to(root).as_posix()
             scanned += 1
             findings.extend(audit_file(fpath, rel))
-    return {
-        "ok": len(findings) == 0,
-        "root": str(root),
-        "files_scanned": scanned,
-        "finding_count": len(findings),
-        "findings": findings,
-    }
+    return {"ok": len(findings) == 0, "root": str(root), "files_scanned": scanned, "finding_count": len(findings), "findings": findings}
 
 
 def main(argv: List[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Deterministic critic gate for elision comments, secrets, and Python syntax."
-    )
+    parser = argparse.ArgumentParser(description="Deterministic critic gate for elision comments, secrets, and Python syntax.")
     parser.add_argument("path", nargs="?", default=".", help="Directory to scan")
     parser.add_argument("--json", action="store_true", help="Emit JSON verdict")
     args = parser.parse_args(argv)
