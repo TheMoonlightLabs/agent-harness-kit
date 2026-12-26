@@ -6,7 +6,7 @@
 
 ## Why This Exists
 Most autonomous coding agent failures are **harness failures**, not model failures:
-1. **Whole-file overwrites** burn output tokens, introduce lazy `# ... rest of code ...` elisions, and clobber concurrent edits.
+1. **Whole-file overwrites** burn output tokens, introduce lazy elision comments, and clobber concurrent edits.
 2. **Bloated `AGENTS.md` / `CLAUDE.md` files** waste context budget on repo-obvious facts while leaving hard invariants non-deterministic.
 3. **Unstructured multi-agent delegation** causes overlapping file edits, lost invariants, and self-confirming reviews.
 
